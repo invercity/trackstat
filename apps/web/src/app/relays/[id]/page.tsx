@@ -240,12 +240,12 @@ export default function RelayDetailsPage() {
                               <td>
                                 {st.mark ? (
                                   <div>
-                                    <span className="fw-bold fs-6">
+                                    <span
+                                      className={`fw-bold fs-6${st.mark.timing === 'manual' ? ' fst-italic' : ''}`}
+                                      title={st.mark.timing === 'manual' ? 'Ручний хронометраж' : undefined}
+                                    >
                                       {formatValue(st.mark.value, 'time', st.mark.timing)}
-                                    </span>{' '}
-                                    <small className="text-muted">
-                                      {st.mark.timing === 'manual' ? '(руч.)' : '(ел.)'}
-                                    </small>
+                                    </span>
                                     {st.mark.rank && (
                                       <Badge
                                         bg={squad.gender === 'M' ? 'primary' : 'danger'}
@@ -430,12 +430,12 @@ export default function RelayDetailsPage() {
                                         </div>
                                       </td>
                                       <td>
-                                        <span className="fw-bold">
+                                        <span
+                                          className={`fw-bold${c.mark.timing === 'manual' ? ' fst-italic' : ''}`}
+                                          title={c.mark.timing === 'manual' ? 'Ручний хронометраж' : undefined}
+                                        >
                                           {formatValue(c.mark.value, 'time', c.mark.timing)}
-                                        </span>{' '}
-                                        <small className="text-muted">
-                                          {c.mark.timing === 'manual' ? '(руч.)' : '(ел.)'}
-                                        </small>
+                                        </span>
                                         {c.mark.rank && (
                                           <Badge
                                             bg="secondary"
@@ -495,12 +495,12 @@ export default function RelayDetailsPage() {
                               </td>
                               <td>{res.athlete.club || '–'}</td>
                               <td>
-                                <span className="fw-bold fs-6">
+                                <span
+                                  className={`fw-bold fs-6${res.mark.timing === 'manual' ? ' fst-italic' : ''}`}
+                                  title={res.mark.timing === 'manual' ? 'Ручний хронометраж' : undefined}
+                                >
                                   {formatValue(res.mark.value, 'time', res.mark.timing)}
-                                </span>{' '}
-                                <small className="text-muted">
-                                  {res.mark.timing === 'manual' ? '(руч.)' : '(ел.)'}
-                                </small>
+                                </span>
                                 {res.mark.rank && (
                                   <Badge bg="secondary" className="ms-1">
                                     {res.mark.rank}

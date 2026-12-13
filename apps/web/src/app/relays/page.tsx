@@ -329,7 +329,10 @@ export default function RelaysPage() {
                             <td>
                               {st.mark ? (
                                 <div>
-                                  <span className="fw-bold text-dark">
+                                  <span
+                                    className={`fw-bold text-dark${st.mark.timing === 'manual' ? ' fst-italic' : ''}`}
+                                    title={st.mark.timing === 'manual' ? 'Ручний хронометраж' : undefined}
+                                  >
                                     {formatValue(st.mark.value, 'time', st.mark.timing)}
                                     {st.mark.discipline !== st.distance && (
                                       <span
@@ -339,10 +342,7 @@ export default function RelaysPage() {
                                         *
                                       </span>
                                     )}
-                                  </span>{' '}
-                                  <small className="text-muted">
-                                    {st.mark.timing === 'manual' ? '(руч.)' : '(ел.)'}
-                                  </small>
+                                  </span>
                                   {st.mark.rank && (
                                     <Badge
                                       bg={isMen ? 'primary' : 'danger'}
