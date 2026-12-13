@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import {
   Alert,
@@ -10,6 +10,7 @@ import {
   ButtonGroup,
   Card,
   Col,
+  Form,
   Row,
   Table,
 } from 'react-bootstrap';
@@ -23,9 +24,19 @@ import type { RelaySquad, RelayStage } from '@/lib/types';
 
 export default function RelayDetailsPage() {
   const { id } = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
+  const initialSeasonId = searchParams.get('seasonId') || '';
   const { t } = useI18n();
-  const { data: squad, loading, error } = useFetch<RelaySquad>(id ? `/relays/${id}` : null);
+  const [selectedSeasonId, setSelectedSeasonId] = useState<string>(initialSeasonId);
+  const relayUrl = id
+    ? selectedSeasonId
+      ? `/relays/${id}?seasonId=${encodeURIComponent(selectedSeasonId)}`
+      : `/relays/${id}`
+    : null;
+  const { data: squad, loading, error } = useFetch<RelaySquad>(relayUrl);
   const [mode, setMode] = useState<'standard' | 'smart'>('standard');
+  const activeSeasonId = selectedSeasonId || squad?.seasonId || 'ALL';
+  const availableSeasons = squad?.seasons ?? [];
 
   const getStageBadgeVariant = (stage: number) => {
     switch (stage) {
@@ -71,7 +82,22 @@ export default function RelayDetailsPage() {
               title={squad.title}
               subtitle={`${t('relays.detailsTitle')} • ${squad.category === 'ADULT' ? t('cat.ADULT') : squad.category} • ${squad.gender === 'M' ? t('f.M') : t('f.F')}`}
               actions={
-                <div className="d-flex align-items-center gap-2">
+                <div className="d-flex align-items-center gap-2 flex-wrap">
+                  {availableSeasons.length > 0 && (
+                    <Form.Select
+                      size="sm"
+                      value={activeSeasonId}
+                      onChange={(e) => setSelectedSeasonId(e.target.value)}
+                      style={{ width: 'auto', minWidth: '150px' }}
+                    >
+                      {availableSeasons.map((s) => (
+                        <option key={s._id} value={s._id}>
+                          {s.label} {s.indoor ? '(манеж)' : '(стадіон)'}
+                        </option>
+                      ))}
+                      <option value="ALL">Усі сезони</option>
+                    </Form.Select>
+                  )}
                   <Badge bg={getCategoryBadgeVariant(squad.category)} className="fs-6 px-3 py-2">
                     {squad.category === 'ADULT' ? t('cat.ADULT') : squad.category}
                   </Badge>
@@ -214,12 +240,12 @@ export default function RelayDetailsPage() {
                               <td>
                                 {st.mark ? (
                                   <div>
-                                    <span className="fw-bold fs-6">
+                                    <span
+                                      className={`fw-bold fs-6${st.mark.timing === 'manual' ? ' fst-italic' : ''}`}
+                                      title={st.mark.timing === 'manual' ? 'Ручний хронометраж' : undefined}
+                                    >
                                       {formatValue(st.mark.value, 'time', st.mark.timing)}
-                                    </span>{' '}
-                                    <small className="text-muted">
-                                      {st.mark.timing === 'manual' ? '(руч.)' : '(ел.)'}
-                                    </small>
+                                    </span>
                                     {st.mark.rank && (
                                       <Badge
                                         bg={squad.gender === 'M' ? 'primary' : 'danger'}
@@ -404,12 +430,12 @@ export default function RelayDetailsPage() {
                                         </div>
                                       </td>
                                       <td>
-                                        <span className="fw-bold">
+                                        <span
+                                          className={`fw-bold${c.mark.timing === 'manual' ? ' fst-italic' : ''}`}
+                                          title={c.mark.timing === 'manual' ? 'Ручний хронометраж' : undefined}
+                                        >
                                           {formatValue(c.mark.value, 'time', c.mark.timing)}
-                                        </span>{' '}
-                                        <small className="text-muted">
-                                          {c.mark.timing === 'manual' ? '(руч.)' : '(ел.)'}
-                                        </small>
+                                        </span>
                                         {c.mark.rank && (
                                           <Badge
                                             bg="secondary"
@@ -469,12 +495,12 @@ export default function RelayDetailsPage() {
                               </td>
                               <td>{res.athlete.club || '–'}</td>
                               <td>
-                                <span className="fw-bold fs-6">
+                                <span
+                                  className={`fw-bold fs-6${res.mark.timing === 'manual' ? ' fst-italic' : ''}`}
+                                  title={res.mark.timing === 'manual' ? 'Ручний хронометраж' : undefined}
+                                >
                                   {formatValue(res.mark.value, 'time', res.mark.timing)}
-                                </span>{' '}
-                                <small className="text-muted">
-                                  {res.mark.timing === 'manual' ? '(руч.)' : '(ел.)'}
-                                </small>
+                                </span>
                                 {res.mark.rank && (
                                   <Badge bg="secondary" className="ms-1">
                                     {res.mark.rank}

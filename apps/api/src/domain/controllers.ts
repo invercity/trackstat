@@ -111,16 +111,20 @@ export class RelaysController {
   constructor(private readonly relays: RelaysService) {}
 
   @Get()
-  getRelays() {
-    return this.relays.getRelaysOverview();
+  getRelays(@Query('seasonId') seasonId?: string) {
+    return this.relays.getRelaysOverviewWithSeasons(seasonId);
   }
 
   @Get(':id')
-  async getRelay(@Param('id') id: string) {
-    const list = await this.relays.getRelaysOverview();
-    const item = list.find((s) => s.id === id);
+  async getRelay(@Param('id') id: string, @Query('seasonId') seasonId?: string) {
+    const res = await this.relays.getRelaysOverviewWithSeasons(seasonId);
+    const item = res.squads.find((s) => s.id === id);
     if (!item) throw new NotFoundException('Естафету не знайдено');
-    return item;
+    return {
+      ...item,
+      seasonId: res.seasonId,
+      seasons: res.seasons,
+    };
   }
 }
 

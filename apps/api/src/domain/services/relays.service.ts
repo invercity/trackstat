@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { ageCategory } from '../../common/age-category';
 import { getComparableValue } from '../../common/result-comparison';
-import { Athlete, Discipline, Result } from '../schemas';
+import { Athlete, Discipline, Result, Season } from '../schemas';
 
 export interface RelayAthleteRef {
   _id: string;
@@ -72,13 +72,67 @@ export class RelaysService {
     @InjectModel(Athlete.name) private athletes: Model<Athlete>,
     @InjectModel(Result.name) private results: Model<Result>,
     @InjectModel(Discipline.name) private disciplines: Model<Discipline>,
+    @InjectModel(Season.name) private seasons: Model<Season>,
   ) {}
 
-  async getRelaysOverview(): Promise<RelaySquad[]> {
-    // 1. Find discipline IDs for sprint/relay feeder events: 100m, 200m, 400m, 800m
+  async getRelaysOverviewWithSeasons(seasonId?: string): Promise<{
+    seasonId: string;
+    seasons: { _id: string; year: number; indoor: boolean; label: string }[];
+    squads: RelaySquad[];
+  }> {
     const discList = await this.disciplines
       .find({ name: { $in: ['100 м', '200 м', '400 м', '800 м'] } })
       .lean();
+    const discIds = discList.map((d) => d._id);
+
+    const [allSeasons, seasonIdsWithResults] = await Promise.all([
+      this.seasons.find().sort({ year: -1, indoor: -1 }).lean(),
+      this.results.distinct('season', {
+        discipline: { $in: discIds },
+        status: 'OK',
+        value: { $exists: true, $ne: null },
+        athlete: { $ne: null },
+      }),
+    ]);
+
+    const activeSeasonSet = new Set(seasonIdsWithResults.map((id) => String(id)));
+    const availableSeasons = allSeasons.filter((s) => activeSeasonSet.has(String(s._id)));
+    const seasonsList = (availableSeasons.length > 0 ? availableSeasons : allSeasons).map((s) => ({
+      _id: String(s._id),
+      year: s.year,
+      indoor: !!s.indoor,
+      label: s.label,
+    }));
+
+    const selectedSeason =
+      seasonId === 'ALL'
+        ? null
+        : seasonsList.find((s) => s._id === seasonId) ||
+          allSeasons.find((s) => String(s._id) === seasonId) ||
+          seasonsList[0] ||
+          null;
+
+    const resolvedSeasonId = seasonId === 'ALL' ? 'ALL' : selectedSeason ? String(selectedSeason._id) : 'ALL';
+    const squads = await this.getRelaysOverview(resolvedSeasonId, discList, selectedSeason ?? undefined);
+
+    return {
+      seasonId: resolvedSeasonId,
+      seasons: seasonsList,
+      squads,
+    };
+  }
+
+  async getRelaysOverview(
+    seasonId?: string,
+    preloadedDisciplines?: any[],
+    selectedSeason?: { _id: any; year: number; indoor?: boolean; label?: string },
+  ): Promise<RelaySquad[]> {
+    // 1. Find discipline IDs for sprint/relay feeder events: 100m, 200m, 400m, 800m
+    const discList =
+      preloadedDisciplines ??
+      (await this.disciplines
+        .find({ name: { $in: ['100 м', '200 м', '400 м', '800 м'] } })
+        .lean());
     const discMap = new Map<string, any>();
     for (const d of discList) discMap.set(d.name, d);
 
@@ -87,11 +141,18 @@ export class RelaysService {
     const d400 = discMap.get('400 м');
     const d800 = discMap.get('800 м');
 
+    const resolvedSeasonDoc =
+      selectedSeason ??
+      (seasonId && seasonId !== 'ALL' ? await this.seasons.findById(seasonId).lean() : null);
+    const refDate = resolvedSeasonDoc?.year
+      ? new Date(Date.UTC(resolvedSeasonDoc.year, 5, 1))
+      : new Date();
+
     // 2. Load all athletes
     const allAthletes = await this.athletes.find().lean();
     const athleteMap = new Map<string, any>();
     for (const a of allAthletes) {
-      const cat = ageCategory(a.birthDate);
+      const cat = ageCategory(a.birthDate, refDate);
       athleteMap.set(String(a._id), {
         _id: String(a._id),
         lastName: a.lastName,
@@ -108,16 +169,18 @@ export class RelaysService {
       });
     }
 
-    // 3. Load all valid results in 100m, 200m, 400m, 800m
+    // 3. Load all valid results in 100m, 200m, 400m, 800m (filtered by season if selected)
     const discIds = [d100?._id, d200?._id, d400?._id, d800?._id].filter(Boolean);
-    const validResults = await this.results
-      .find({
-        discipline: { $in: discIds },
-        status: 'OK',
-        value: { $exists: true, $ne: null },
-        athlete: { $ne: null },
-      })
-      .lean();
+    const resultsFilter: any = {
+      discipline: { $in: discIds },
+      status: 'OK',
+      value: { $exists: true, $ne: null },
+      athlete: { $ne: null },
+    };
+    if (seasonId && seasonId !== 'ALL') {
+      resultsFilter.season = seasonId;
+    }
+    const validResults = await this.results.find(resultsFilter).lean();
 
     for (const r of validResults) {
       const a = athleteMap.get(String(r.athlete));
