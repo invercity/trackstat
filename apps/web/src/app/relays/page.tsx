@@ -8,6 +8,7 @@ import {
   ButtonGroup,
   Card,
   Col,
+  Form,
   Modal,
   Row,
   Table,
@@ -20,11 +21,16 @@ import PageHeader from '@/components/ui/PageHeader';
 import { useFetch } from '@/lib/api';
 import { formatValue, fullName } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import type { RelaySquad, RelayStage } from '@/lib/types';
+import type { RelaySquad, RelaysOverviewResponse, RelayStage } from '@/lib/types';
 
 export default function RelaysPage() {
   const { t } = useI18n();
-  const { data: squads, loading, error } = useFetch<RelaySquad[]>('/relays');
+  const [selectedSeasonId, setSelectedSeasonId] = useState<string>('');
+  const relaysUrl = selectedSeasonId ? `/relays?seasonId=${encodeURIComponent(selectedSeasonId)}` : '/relays';
+  const { data, loading, error } = useFetch<RelaysOverviewResponse>(relaysUrl);
+  const squads = data?.squads ?? [];
+  const activeSeasonId = selectedSeasonId || data?.seasonId || 'ALL';
+  const availableSeasons = data?.seasons ?? [];
 
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedGender, setSelectedGender] = useState<string>('ALL');
@@ -75,6 +81,24 @@ export default function RelaysPage() {
         subtitle={t('relays.subtitle')}
         actions={
           <div className="d-flex flex-wrap gap-2 align-items-center">
+            {availableSeasons.length > 0 && (
+              <div className="d-flex align-items-center gap-2">
+                <span className="text-muted small fw-semibold text-nowrap">Сезон:</span>
+                <Form.Select
+                  size="sm"
+                  value={activeSeasonId}
+                  onChange={(e) => setSelectedSeasonId(e.target.value)}
+                  style={{ width: 'auto', minWidth: '150px' }}
+                >
+                  {availableSeasons.map((s) => (
+                    <option key={s._id} value={s._id}>
+                      {s.label} {s.indoor ? '(манеж)' : '(стадіон)'}
+                    </option>
+                  ))}
+                  <option value="ALL">Усі сезони</option>
+                </Form.Select>
+              </div>
+            )}
             <ButtonGroup size="sm">
               <ToggleButton
                 id="cat-all"
@@ -201,7 +225,13 @@ export default function RelaysPage() {
                       <span className="fs-5">{isMen ? '🏃‍♂️' : '🏃‍♀️'}</span>
                       <h2 className="h5 mb-0 fw-bold">
                         <Link
-                          href={`/relays/${squad.id}`}
+                          href={
+                            activeSeasonId && activeSeasonId !== 'ALL'
+                              ? `/relays/${squad.id}?seasonId=${encodeURIComponent(activeSeasonId)}`
+                              : activeSeasonId === 'ALL'
+                                ? `/relays/${squad.id}?seasonId=ALL`
+                                : `/relays/${squad.id}`
+                          }
                           className="text-primary text-decoration-none d-inline-flex align-items-center gap-1 link-primary"
                           title="Переглянути детальну інформацію про естафету"
                         >

@@ -172,6 +172,14 @@ export interface RelaySquad {
     totalTimeEstimated: number;
     description: string;
   };
+  seasonId?: string;
+  seasons?: { _id: string; year: number; indoor: boolean; label: string }[];
+}
+
+export interface RelaysOverviewResponse {
+  seasonId: string;
+  seasons: { _id: string; year: number; indoor: boolean; label: string }[];
+  squads: RelaySquad[];
 }
 
 export interface RankedResultItem {
