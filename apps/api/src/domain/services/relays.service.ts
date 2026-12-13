@@ -81,7 +81,7 @@ export class RelaysService {
     squads: RelaySquad[];
   }> {
     const discList = await this.disciplines
-      .find({ name: { $in: ['100 м', '200 м', '400 м', '800 м'] } })
+      .find({ name: { $in: ['60 м', '100 м', '200 м', '400 м', '800 м'] } })
       .lean();
     const discIds = discList.map((d) => d._id);
 
@@ -127,15 +127,16 @@ export class RelaysService {
     preloadedDisciplines?: any[],
     selectedSeason?: { _id: any; year: number; indoor?: boolean; label?: string },
   ): Promise<RelaySquad[]> {
-    // 1. Find discipline IDs for sprint/relay feeder events: 100m, 200m, 400m, 800m
+    // 1. Find discipline IDs for sprint/relay feeder events: 60m (indoor), 100m, 200m, 400m, 800m
     const discList =
       preloadedDisciplines ??
       (await this.disciplines
-        .find({ name: { $in: ['100 м', '200 м', '400 м', '800 м'] } })
+        .find({ name: { $in: ['60 м', '100 м', '200 м', '400 м', '800 м'] } })
         .lean());
     const discMap = new Map<string, any>();
     for (const d of discList) discMap.set(d.name, d);
 
+    const d60 = discMap.get('60 м');
     const d100 = discMap.get('100 м');
     const d200 = discMap.get('200 м');
     const d400 = discMap.get('400 м');
@@ -144,6 +145,7 @@ export class RelaysService {
     const resolvedSeasonDoc =
       selectedSeason ??
       (seasonId && seasonId !== 'ALL' ? await this.seasons.findById(seasonId).lean() : null);
+    const isIndoorSeason = !!resolvedSeasonDoc?.indoor;
     const refDate = resolvedSeasonDoc?.year
       ? new Date(Date.UTC(resolvedSeasonDoc.year, 5, 1))
       : new Date();
@@ -169,8 +171,9 @@ export class RelaysService {
       });
     }
 
-    // 3. Load all valid results in 100m, 200m, 400m, 800m (filtered by season if selected)
-    const discIds = [d100?._id, d200?._id, d400?._id, d800?._id].filter(Boolean);
+    // 3. Load all valid results in 60m (for indoor), 100m, 200m, 400m, 800m (filtered by season if selected)
+    const sprintShortDisc = isIndoorSeason ? d60 : d100;
+    const discIds = [sprintShortDisc?._id, d200?._id, d400?._id, d800?._id].filter(Boolean);
     const resultsFilter: any = {
       discipline: { $in: discIds },
       status: 'OK',
@@ -187,7 +190,9 @@ export class RelaysService {
       if (!a) continue;
       const eff = getComparableValue(r.value, 'time', r.timing);
       const discName =
-        String(r.discipline) === String(d100?._id)
+        String(r.discipline) === String(d60?._id)
+          ? '60 м'
+          : String(r.discipline) === String(d100?._id)
           ? '100 м'
           : String(r.discipline) === String(d200?._id)
           ? '200 м'
@@ -203,7 +208,7 @@ export class RelaysService {
         effectiveValue: eff,
       };
 
-      if (mark.discipline === '100 м') {
+      if (mark.discipline === '100 м' || (isIndoorSeason && mark.discipline === '60 м')) {
         if (!a.best100 || eff < a.best100.effectiveValue) a.best100 = mark;
       } else if (mark.discipline === '200 м') {
         if (!a.best200 || eff < a.best200.effectiveValue) a.best200 = mark;
