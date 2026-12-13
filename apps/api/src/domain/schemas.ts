@@ -6,20 +6,20 @@ export const DISCIPLINE_TYPES = ['time', 'distance', 'points'] as const;
 export const RESULT_STATUSES = ['OK', 'DNS', 'DNF', 'DQ', 'NM'] as const;
 const catEnum = { type: [{ type: String, enum: AGE_CATEGORIES }], default: [] };
 
-/** Вид змагань (100м, 400м, стрибки у висоту ...) */
+/** Athletics discipline (100m, 400m, high jump, ...) */
 @Schema({ timestamps: true })
 export class Discipline {
   @Prop({ required: true, unique: true, trim: true }) name: string;
   @Prop({ required: true, trim: true }) nameEn: string;
-  /** time — менше краще (сек), distance — більше краще (м), points — більше краще (очки) */
+  /** time — lower is better (sec), distance — higher is better (m), points — higher is better (pts) */
   @Prop({ required: true, enum: DISCIPLINE_TYPES }) type: string;
   @Prop({ default: 'sprint' }) group: string;
-  /** Порожньо = доступний усім віковим категоріям */
+  /** Empty = available for all age categories */
   @Prop(catEnum) allowedCategories: string[];
 }
 export const DisciplineSchema = SchemaFactory.createForClass(Discipline);
 
-/** Сезон: рік + ознака indoor. Приклад: "2025 (i)", "2026" */
+/** Season: year + indoor flag. Example: "2025 (i)", "2026" */
 @Schema({ timestamps: true })
 export class Season {
   @Prop({ required: true, min: 1900, max: 2100 }) year: number;
@@ -32,7 +32,7 @@ SeasonSchema.pre('validate', function () {
   this.label = `${this.year}${this.indoor ? ' (i)' : ''}`;
 });
 
-/** Спортивна школа (ДЮСШ, СДЮШОР, ШВСМ, клуб тощо) */
+/** Sports school (DYuSSh, SDYuShOR, ShVSM, club, etc.) */
 @Schema({ timestamps: true })
 export class School {
   @Prop({ required: true, unique: true, trim: true }) name: string;
@@ -60,21 +60,21 @@ export const AthleteSchema = SchemaFactory.createForClass(Athlete);
 AthleteSchema.index({ lastName: 1, firstName: 1 });
 
 export const COMPETITION_LEVELS = [
-  'city',          // Міські змагання / чемпіонат міста
-  'regional',      // Чемпіонат області / обласні змагання
-  'national',      // Чемпіонат України / національні змагання
-  'international', // Міжнародні змагання
-  'obl',           // Чемпіонат області / обласні змагання (legacy)
-  'ukraine',       // Чемпіонат України (legacy)
-  'team_ukraine',  // Командний ЧУ (legacy)
-  'cup_ukraine',   // Кубок України (legacy)
-  'europe',        // Чемпіонат Європи (legacy)
-  'world',         // Чемпіонат світу (legacy)
-  'olympic',       // Олімпійські ігри (legacy)
-  'youth_olympic', // Олімпійські юнацькі ігри (legacy)
-  'universiade',   // Всесвітня Універсіада (legacy)
-  'euro_youth',    // Європейські дитячі ігри (legacy)
-  'other',         // Інші змагання
+  'city',          // City competitions / city championship
+  'regional',      // Regional championship / oblast competitions
+  'national',      // Ukrainian championship / national competitions
+  'international', // International competitions
+  'obl',           // Regional championship / oblast competitions (legacy)
+  'ukraine',       // Ukrainian championship (legacy)
+  'team_ukraine',  // Team Ukrainian championship (legacy)
+  'cup_ukraine',   // Ukrainian Cup (legacy)
+  'europe',        // European championship (legacy)
+  'world',         // World championship (legacy)
+  'olympic',       // Olympic Games (legacy)
+  'youth_olympic', // Youth Olympic Games (legacy)
+  'universiade',   // World Universiade (legacy)
+  'euro_youth',    // European Youth Games (legacy)
+  'other',         // Other competitions
 ] as const;
 
 @Schema({ timestamps: true })
@@ -84,10 +84,10 @@ export class Competition {
   @Prop() endDate?: Date;
   @Prop({ required: true, trim: true }) location: string;
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Season', required: true }) season: Types.ObjectId;
-  /** Порожньо = без обмежень */
+  /** Empty = no restrictions */
   @Prop(catEnum) ageCategories: string[];
   @Prop({ type: [{ type: MongooseSchema.Types.ObjectId, ref: 'Discipline' }], default: [] }) disciplines: Types.ObjectId[];
-  /** Рівень змагань для підрахунку рейтингових очок */
+  /** Competition level for ranking points calculation */
   @Prop({ default: 'obl', enum: COMPETITION_LEVELS }) level: string;
 }
 export const CompetitionSchema = SchemaFactory.createForClass(Competition);
@@ -100,20 +100,20 @@ export class Result {
   @Prop({ type: [String], default: [] }) relayMembers?: string[];
   @Prop({ type: [{ type: MongooseSchema.Types.ObjectId, ref: 'Athlete' }], default: [] }) relayAthletes?: Types.ObjectId[];
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Discipline', required: true }) discipline: Types.ObjectId;
-  /** Денормалізація з competition — для швидких вибірок/статистики */
+  /** Denormalized from competition for fast queries/statistics */
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Season', required: true }) season: Types.ObjectId;
   @Prop({ required: true }) date: Date;
   @Prop({ enum: RESULT_STATUSES, default: 'OK' }) status: string;
-  /** сек / м / очки — залежно від discipline.type */
+  /** sec / m / pts — depending on discipline.type */
   @Prop() value?: number;
-  /** Тип хронометражу для бігових видів: manual (ручний, точність до 0.1с) | electronic (електронний, точність до 0.01с) */
+  /** Timing type for track events: manual (0.1s precision) | electronic (0.01s precision) */
   @Prop({ enum: ['manual', 'electronic'], required: false }) timing?: 'manual' | 'electronic';
-  /** Оригінальний текстовий запис результату (напр. '11,4', '12,0', 'Ф-11,4') */
+  /** Original raw mark string (e.g. '11,4', '12,0', 'Ф-11,4') */
   @Prop() rawMark?: string;
   @Prop() wind?: number;
   @Prop() place?: number;
   @Prop() round?: string;
-  /** Вікова категорія спортсмена на момент змагання (фіксується при збереженні) */
+  /** Athlete's age category at the time of competition (captured on save) */
   @Prop({ enum: AGE_CATEGORIES, required: false }) ageCategory?: string;
   @Prop() rank?: string;
   @Prop() waScore?: number;

@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start -p 3010",
     "typecheck": "tsc --noEmit",
-    "test": "node --test 'src/**/*.spec.ts'"
+    "test": "node --test 'src/**/*.spec.ts'",
+    "test:cov": "node --test --experimental-test-coverage --test-coverage-exclude='**/*.spec.ts' 'src/**/*.spec.ts'"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",

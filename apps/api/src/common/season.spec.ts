@@ -4,21 +4,21 @@ import { determineSeason, isCurrentSeason } from './season';
 
 describe('determineSeason', () => {
   it('determines outdoor season from April to October', () => {
-    // Квітень (початок outdoor сезону)
+    // April (start of outdoor season)
     assert.deepEqual(determineSeason('2026-04-01T00:00:00Z'), {
       year: 2026,
       indoor: false,
       label: '2026',
     });
 
-    // Червень (середина outdoor сезону)
+    // June (mid outdoor season)
     assert.deepEqual(determineSeason('2026-06-15T12:00:00Z'), {
       year: 2026,
       indoor: false,
       label: '2026',
     });
 
-    // Жовтень (кінець outdoor сезону)
+    // October (end of outdoor season)
     assert.deepEqual(determineSeason('2026-10-31T23:59:59Z'), {
       year: 2026,
       indoor: false,
@@ -27,14 +27,14 @@ describe('determineSeason', () => {
   });
 
   it('determines indoor season for November and December as belonging to NEXT year', () => {
-    // 1 листопада 2026 -> indoor сезон 2027
+    // November 1, 2026 -> indoor season 2027
     assert.deepEqual(determineSeason('2026-11-01T00:00:00Z'), {
       year: 2027,
       indoor: true,
       label: '2027 (i)',
     });
 
-    // 25 грудня 2026 -> indoor сезон 2027
+    // December 25, 2026 -> indoor season 2027
     assert.deepEqual(determineSeason('2026-12-25T15:30:00Z'), {
       year: 2027,
       indoor: true,
@@ -43,21 +43,21 @@ describe('determineSeason', () => {
   });
 
   it('determines indoor season for January, February, March as belonging to CURRENT year', () => {
-    // 10 січня 2027 -> indoor сезон 2027
+    // January 10, 2027 -> indoor season 2027
     assert.deepEqual(determineSeason('2027-01-10T00:00:00Z'), {
       year: 2027,
       indoor: true,
       label: '2027 (i)',
     });
 
-    // 20 лютого 2027 -> indoor сезон 2027
+    // February 20, 2027 -> indoor season 2027
     assert.deepEqual(determineSeason('2027-02-20T12:00:00Z'), {
       year: 2027,
       indoor: true,
       label: '2027 (i)',
     });
 
-    // 31 березня 2027 -> indoor сезон 2027
+    // March 31, 2027 -> indoor season 2027
     assert.deepEqual(determineSeason('2027-03-31T23:59:59Z'), {
       year: 2027,
       indoor: true,
@@ -66,19 +66,19 @@ describe('determineSeason', () => {
   });
 
   it('correctly transitions on exact month boundaries', () => {
-    // 31 березня 2026 -> 2026 (i)
+    // March 31, 2026 -> 2026 (i)
     assert.equal(determineSeason('2026-03-31T23:59:59Z').indoor, true);
     assert.equal(determineSeason('2026-03-31T23:59:59Z').year, 2026);
 
-    // 1 квітня 2026 -> 2026 outdoor
+    // April 1, 2026 -> 2026 outdoor
     assert.equal(determineSeason('2026-04-01T00:00:00Z').indoor, false);
     assert.equal(determineSeason('2026-04-01T00:00:00Z').year, 2026);
 
-    // 31 жовтня 2026 -> 2026 outdoor
+    // October 31, 2026 -> 2026 outdoor
     assert.equal(determineSeason('2026-10-31T23:59:59Z').indoor, false);
     assert.equal(determineSeason('2026-10-31T23:59:59Z').year, 2026);
 
-    // 1 листопада 2026 -> 2027 (i)
+    // November 1, 2026 -> 2027 (i)
     assert.equal(determineSeason('2026-11-01T00:00:00Z').indoor, true);
     assert.equal(determineSeason('2026-11-01T00:00:00Z').year, 2027);
   });

@@ -1,5 +1,5 @@
 /**
- * Спільні утиліти парсингу спортивних протоколів легкої атлетики (Word / PDF / Excel / Text).
+ * Shared utilities for parsing athletics competition protocols (Word / PDF / Excel / Text).
  */
 
 export function parseProtocolDob(s: string): Date | null {
@@ -229,7 +229,7 @@ export function matchStandardDisciplineName(title: string): string | null {
 }
 
 /**
- * Повертає числовий порядок легкоатлетичної дисципліни (60м -> 100м -> 200м -> 400м -> 800м -> 1500м -> 3000м -> 5000м -> 10000м -> бар'єри -> перешкоди -> стрибки -> метання -> багатоборства -> естафети).
+ * Returns the numeric sort order of an athletics discipline (60m -> 100m -> 200m -> 400m -> 800m -> 1500m -> 3000m -> 5000m -> 10000m -> hurdles -> steeplechase -> jumps -> throws -> combined events -> relays).
  */
 export function getDisciplineSortWeight(name?: string | null): number {
   if (!name) return 9999;

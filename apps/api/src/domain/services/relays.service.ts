@@ -652,7 +652,7 @@ export class RelaysService {
       build4x800('U23', 'M'),
       build4x800('U23', 'F'),
 
-      // Дорослі
+      // Adults
       build4x100('ADULT', 'M'),
       build4x100('ADULT', 'F'),
       build4x400('ADULT', 'M'),

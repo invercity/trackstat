@@ -20,7 +20,7 @@ export class RankingsService {
   ) {}
 
   /**
-   * Скидає кеш рейтингу та пов'язані дані
+   * Invalidates rankings cache and related data
    */
   invalidateCache() {
     this.seasonsService.invalidateYearContext();

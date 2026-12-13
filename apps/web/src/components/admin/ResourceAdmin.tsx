@@ -63,7 +63,7 @@ export default function ResourceAdmin({ def }: { def: ResourceDef }) {
   const openNew = () => {
     setError('');
     const form = Object.fromEntries(def.fields.map((f) => [f.name, emptyValue(f)]));
-    if (def.filter && filterValue) form[def.filter.ref.replace(/s$/, '')] = filterValue; // competition за фільтром
+    if (def.filter && filterValue) form[def.filter.ref.replace(/s$/, '')] = filterValue; // competition from filter
     if (def.path === '/results') form.status = 'OK';
     setEditing({ form });
   };

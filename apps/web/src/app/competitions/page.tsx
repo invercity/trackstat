@@ -81,7 +81,7 @@ export default function CompetitionsPage() {
   const [selectedLevel, setSelectedLevel] = useState<string>('ALL');
   const [selectedYear, setSelectedYear] = useState<string>('2026');
 
-  // Dynamically aggregate years from existing competitions (манеж + стадіон)
+  // Dynamically aggregate years from existing competitions (indoor + outdoor)
   const availableYears = useMemo(() => {
     if (!data || data.length === 0) return [2026];
     const set = new Set<number>();

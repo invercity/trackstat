@@ -65,7 +65,7 @@ async function run() {
   console.log('Connecting to Mongo:', mongoUri);
   await connect(mongoUri);
 
-  // 1. Сезон 2026
+  // 1. Season 2026
   let season = await SeasonModel.findOne({ year: 2026, indoor: false });
   if (!season) {
     season = await SeasonModel.create({ year: 2026, indoor: false, label: '2026' });
@@ -77,9 +77,9 @@ async function run() {
     discMap.set(d.name, d);
   }
 
-  // 2. Змагання: Чемпіонат Чернігівської області
+  // 2. Competition: Chernihiv Oblast Championship
   const compName = 'Чемпіонат Чернігівської області з легкої атлетики серед дорослих, юнаків та дівчат 2008-2009, 2010-2011 рр.н.';
-  const compDate = new Date(Date.UTC(2026, 4, 14)); // 14 травня 2026
+  const compDate = new Date(Date.UTC(2026, 4, 14)); // May 14, 2026
 
   let competition = await CompetitionModel.findOne({ name: compName, season: season._id });
   if (!competition) {
@@ -96,7 +96,7 @@ async function run() {
     console.log(`Found existing competition: "${compName}"`);
   }
 
-  // 3. Читаємо data/protocol-2.txt
+  // 3. Read data/protocol-2.txt
   const rawPath = path.resolve(__dirname, '../../../data/protocol-2.txt');
   const text = fs.readFileSync(rawPath, 'utf8');
   const lines = text.split('\n');
@@ -206,7 +206,7 @@ async function run() {
 
         const dob = parseDob(dobStr);
 
-        // Пошук існуючого спортсмена
+        // Find existing athlete
         athleteDoc = await AthleteModel.findOne({
           lastName: new RegExp(`^${lastName}$`, 'i'),
           firstName: new RegExp(`^${firstName}$`, 'i'),
@@ -216,7 +216,7 @@ async function run() {
           athleteMatchedCount++;
           let updated = false;
 
-          // Якщо дата в базі була неточною (1 січня), а в протоколі є точна дата:
+          // If DB date was approximate (Jan 1) and protocol has exact date:
           if (dob && athleteDoc.birthDate.getUTCMonth() === 0 && athleteDoc.birthDate.getUTCDate() === 1) {
             if (dob.getUTCMonth() !== 0 || dob.getUTCDate() !== 1) {
               athleteDoc.birthDate = dob;
@@ -234,7 +234,7 @@ async function run() {
           }
           if (updated) await athleteDoc.save();
         } else {
-          // Створюємо нового спортсмена
+          // Create new athlete
           athleteCreatedCount++;
           athleteDoc = await AthleteModel.create({
             lastName,
@@ -248,7 +248,7 @@ async function run() {
         }
       }
 
-      // Парсимо результат
+      // Parse result
       const parsed = parseVal(resStr);
       const placeNum = parseInt(placeStr, 10);
       const discTiming = discDoc.type === 'time' ? parsed.timing : undefined;
@@ -317,7 +317,7 @@ async function run() {
         { upsert: true },
       );
 
-      // Якщо був попередній забіг (наприклад "11,4 Ф-11,2"), зберігаємо також результат забігу!
+      // If there was a preliminary heat (e.g. "11,4 Ф-11,2"), also save the heat result!
       if (parsed.heatStr && athleteDoc) {
         const heatParsed = parseVal(parsed.heatStr);
         if (heatParsed.status === 'OK' && heatParsed.val !== null) {

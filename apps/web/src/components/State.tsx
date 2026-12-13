@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Alert, Spinner } from 'react-bootstrap';
 import { useI18n } from '@/lib/i18n';
 
-/** Показує спінер/помилку/порожній стан, інакше — вміст */
+/** Renders spinner / error / empty state, otherwise renders children */
 export default function State({
   loading,
   error,

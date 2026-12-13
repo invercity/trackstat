@@ -1,7 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common';
 import { Error as MongooseError } from 'mongoose';
 
-/** Перетворює помилки Mongo/Mongoose на зрозумілі 400/409 замість 500. */
+/** Translates Mongo/Mongoose errors into clear 400/409 responses instead of 500. */
 @Catch(MongooseError.ValidationError, MongooseError.CastError, Error)
 export class MongoExceptionFilter implements ExceptionFilter {
   catch(err: any, host: ArgumentsHost) {

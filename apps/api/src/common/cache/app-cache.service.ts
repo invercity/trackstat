@@ -10,8 +10,8 @@ export class AppCacheService {
   private readonly store = new Map<string, CacheEntry<any>>();
 
   /**
-   * Отримує значення з кешу за ключем.
-   * Повертає undefined, якщо значення відсутнє або термін дії сплив.
+   * Retrieves a value from cache by key.
+   * Returns undefined if missing or expired.
    */
   get<T>(key: string): T | undefined {
     const entry = this.store.get(key);
@@ -24,7 +24,7 @@ export class AppCacheService {
   }
 
   /**
-   * Зберігає значення в кеші з часом життя TTL (за замовчуванням 10 хвилин).
+   * Stores a value in cache with the given TTL (default: 10 minutes).
    */
   set<T>(key: string, value: T, ttlMs: number = 10 * 60 * 1000): void {
     this.store.set(key, {
@@ -34,7 +34,7 @@ export class AppCacheService {
   }
 
   /**
-   * Отримує значення з кешу, або викликає factory, кешує і повертає результат.
+   * Returns a cached value or invokes factory, caches the result, and returns it.
    */
   async getOrSet<T>(key: string, factory: () => Promise<T>, ttlMs?: number): Promise<T> {
     const cached = this.get<T>(key);
@@ -47,14 +47,14 @@ export class AppCacheService {
   }
 
   /**
-   * Видаляє значення за ключем.
+   * Deletes a cached entry by key.
    */
   delete(key: string): boolean {
     return this.store.delete(key);
   }
 
   /**
-   * Видаляє всі ключі, що починаються з вказаного префікса (наприклад 'rankings:', 'season:').
+   * Deletes all keys matching the given prefix (e.g. 'rankings:', 'season:').
    */
   deletePrefix(prefix: string): number {
     let deletedCount = 0;
@@ -68,14 +68,14 @@ export class AppCacheService {
   }
 
   /**
-   * Повністю очищає весь кеш.
+   * Clears all cache entries.
    */
   clear(): void {
     this.store.clear();
   }
 
   /**
-   * Повертає кількість актуальних (непрострочених) записів у кеші.
+   * Returns the count of active (non-expired) cache entries.
    */
   size(): number {
     const now = Date.now();

@@ -5,11 +5,11 @@ export interface SeasonSpec {
 }
 
 /**
- * Визначення сезону за датою та (опціонально) назвою змагання:
- * - Якщо в назві явно вказано «у приміщенні», «манеж», «різдвяні старти» — це indoor.
- * - Якщо в назві явно вказано «з метань» або «з кросу» — це outdoor (навіть узимку/навесні).
- * - Інакше за датою: квітень - жовтень (4..10) = outdoor, листопад - березень (11..12, 1..3) = indoor.
- *   Листопад та грудень поточного року відносяться до сезону наступного року.
+ * Determines the season from a date and (optionally) competition name:
+ * - If the name explicitly mentions "у приміщенні", "манеж", or "різдвяні старти", it is indoor.
+ * - If the name explicitly mentions "з метань" or "з кросу", it is outdoor (even in winter/spring).
+ * - Otherwise by date: April - October (4..10) = outdoor, November - March (11..12, 1..3) = indoor.
+ *   November and December of the current calendar year belong to the next year's season.
  */
 export function determineSeason(
   date: Date | string = new Date(),

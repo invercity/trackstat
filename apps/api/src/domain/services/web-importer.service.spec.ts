@@ -10,6 +10,7 @@ import {
   WebImporterService,
   WebIntegrationProvider,
 } from './web-importer.service';
+import { UarIntegrationProvider } from './web-importer/providers/uar.provider';
 
 describe('web-importer utilities and providers', () => {
   it('decodes HTML entities correctly', () => {
@@ -90,5 +91,79 @@ describe('web-importer utilities and providers', () => {
     service.registerProvider(mockProvider);
     assert.equal(service.getIntegrations().length, 3);
     assert.deepEqual(await service.getYears('mock'), [2026]);
+  });
+
+  it('uses competition athletic season year (e.g. 2027 for Dec 2026 event) when fetching UAR event data', async () => {
+    const provider = new UarIntegrationProvider();
+    const originalFetch = globalThis.fetch;
+    const requestedUrls: string[] = [];
+
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url.includes('competitions.php?year=2026')) {
+        return new Response(
+          JSON.stringify({
+            competitions: [
+              {
+                id: 'FED0000300',
+                title: 'Командний чемпіонат м. Києва у приміщенні',
+                start: '09.12.2026',
+                end: '10.12.2026',
+                city: 'Київ',
+                region: 'м. Київ',
+                country: 'Україна',
+                indoor: 'Ні',
+                year: '2027',
+                calendarYear: 2026,
+                hasSchedule: true,
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('event-data.php?year=2027&id=FED0000300')) {
+        return new Response(
+          JSON.stringify({
+            title: 'Командний чемпіонат м. Києва у приміщенні',
+            timetable: [['tid-1', '09.12.26', '15:00', '50', '', 'Біг на 60 м', 'Чоловіки', 'Чоловіки', 'Фінал']],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('xml-table.php?year=2027&id=FED0000300&type=tp&tid=tid-1')) {
+        return new Response(
+          JSON.stringify({
+            groups: [
+              {
+                participants: [
+                  {
+                    placeOrLane: '1',
+                    lastName: 'ІВАНОВ',
+                    firstName: 'Іван',
+                    region: 'Чернігівська',
+                    mark: '6.95',
+                    dob: '01.01.2005',
+                  },
+                ],
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({ error: 'Event not found' }), { status: 404 });
+    }) as typeof fetch;
+
+    try {
+      const payload = await provider.fetchCompetitionResults('FED0000300', 2026, 'Чернігівська');
+      assert.equal(payload.year, 2027);
+      assert.equal(payload.results.length, 1);
+      assert.ok(requestedUrls.some((u) => u.includes('event-data.php?year=2027&id=FED0000300')));
+      assert.ok(requestedUrls.some((u) => u.includes('xml-table.php?year=2027&id=FED0000300&type=tp&tid=tid-1')));
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

@@ -1,11 +1,11 @@
 /**
- * Уніфікована логіка порівняння спортивних результатів.
+ * Unified logic for comparing athletic results.
  *
- * Відповідно до правил легкої атлетики:
- * - У бігових видах результат з ручним хронометражем (manual) отримує +0.24 секунди
- *   при співставленні та формуванні рейтингів.
- * - У бігових видах менше значення є кращим (швидшим).
- * - У технічних видах (стрибки, метання) та багатоборствах більше значення є кращим.
+ * According to athletics rules:
+ * - In track events, manual timing receives a +0.24s adjustment
+ *   when comparing marks and building rankings.
+ * - In track events, a lower value is better (faster).
+ * - In field events (jumps, throws) and combined events, a higher value is better.
  */
 
 export function getComparableValue(
@@ -37,7 +37,7 @@ export function isBetterMark(
     if (Math.abs(valA - valB) > 0.0001) {
       return valA < valB;
     }
-    // При однаковому скоригованому часі пріоритет має електронний хронометраж
+    // When adjusted times are equal, electronic timing takes precedence
     return a.timing === 'electronic' && b.timing !== 'electronic';
   }
 

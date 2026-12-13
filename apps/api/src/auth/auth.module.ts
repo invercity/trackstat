@@ -18,7 +18,7 @@ const same = (a = '', b = '') => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-/** Читання (GET) публічне, будь-які зміни — лише з JWT. */
+/** Read requests (GET) are public; any mutations require JWT. */
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(private readonly jwt: JwtService) {}

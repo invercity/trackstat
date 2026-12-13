@@ -27,8 +27,8 @@ export class SeasonsService extends CrudService {
   }
 
   /**
-   * Гарантує наявність запису сезону в БД для вказаної дати (або поточної, якщо date не задано).
-   * Автоматично створює запис сезону, якщо він ще не існує.
+   * Ensures a season record exists in DB for the given date (or current date if omitted).
+   * Automatically creates the season record if it does not exist yet.
    */
   async ensureSeason(date?: Date | string | null) {
     const spec: SeasonSpec = determineSeason(date || undefined);
@@ -55,12 +55,12 @@ export class SeasonsService extends CrudService {
   }
 
   /**
-   * Повертає контекст активного атлетичного року (сезону):
-   * - defaultYear: автоматично обраний рік (якщо в поточному сезоні 0 результатів, обирається останній з результатами)
-   * - targetYear: рік, що запитувався, або defaultYear
-   * - allYears: усі доступні роки в системі (відсортовані за спаданням)
+   * Returns the active athletic year (season) context:
+   * - defaultYear: auto-selected year (falls back to latest year with results if current season has 0 results)
+   * - targetYear: requested year or defaultYear
+   * - allYears: all available years in the system (sorted descending)
    *
-   * Результат кешується через AppCacheService (10 хвилин), уникаючи повторних важких агрегацій.
+   * Result is cached via AppCacheService (10 minutes) to avoid repeated heavy aggregations.
    */
   async getActiveYearContext(explicitYearOrSeasonId?: string | number): Promise<{
     defaultYear: number;
@@ -155,7 +155,7 @@ export class SeasonsService extends CrudService {
   }
 
   /**
-   * Скидає кеш активного року та пов'язані залежні кеші
+   * Invalidates active year context cache and dependent caches
    */
   invalidateYearContext() {
     this.cache.deletePrefix('season:');

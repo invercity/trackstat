@@ -130,8 +130,8 @@ export function isFieldOrPointsDiscipline(disciplineName?: string, isTechFlag?: 
 }
 
 /**
- * Обчислює загальні місця у фіналі серед усіх учасників (усіх забігів/потоків)
- * до застосування регіонального фільтра.
+ * Computes overall final places across all participants (all heats/flights)
+ * before applying the regional filter.
  */
 export function computeOverallFinalPlaces<T>(
   entries: Array<{ item: T; rawMark: string; heatPlace?: number }>,

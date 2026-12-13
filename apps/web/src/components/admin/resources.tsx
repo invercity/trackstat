@@ -12,8 +12,8 @@ export interface FieldDef {
   label: string;
   type: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'checkbox' | 'tags' | 'multi';
   required?: boolean;
-  options?: Option[]; // статичні варіанти
-  ref?: string; // або підвантажувати з /api/<ref>
+  options?: Option[]; // static options
+  ref?: string; // or fetch from /api/<ref>
   help?: string;
   step?: string;
 }
@@ -23,7 +23,7 @@ export interface ResourceDef {
   title: string;
   fields: FieldDef[];
   columns: { label: string; render: (item: any) => ReactNode }[];
-  /** Фільтр списку за посиланням (напр. результати конкретного змагання) */
+  /** Filter list by reference (e.g. results of a specific competition) */
   filter?: { param: string; ref: string; label: string };
   refLabel: Record<string, (item: any) => string>;
   toForm?: (item: any) => Record<string, any>;
