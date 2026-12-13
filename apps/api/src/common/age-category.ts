@@ -2,10 +2,10 @@ export const AGE_CATEGORIES = ['U16', 'U18', 'U21', 'U23', 'ADULT'] as const;
 export type AgeCategory = (typeof AGE_CATEGORIES)[number];
 
 /**
- * Вікова категорія за "роком народження" (як у World Athletics):
- * вік = рік події − рік народження.
- *   U16: ≤15, U18: ≤17, U21: ≤20, U23: ≤22, інакше ADULT.
- * Змінити межі можна лише тут.
+ * Age category by birth year (World Athletics convention):
+ * age = eventYear - birthYear.
+ *   U16: <=15, U18: <=17, U21: <=20, U23: <=22, otherwise ADULT.
+ * Thresholds are defined solely here.
  */
 export function ageCategory(birthDate: Date | string, onDate: Date | string = new Date()): AgeCategory {
   const age = new Date(onDate).getUTCFullYear() - new Date(birthDate).getUTCFullYear();
@@ -28,8 +28,8 @@ function matchSingleCategoryText(text: string): AgeCategory | null {
 }
 
 /**
- * Приводить довільну текстову мітку категорії з протоколів (напр. "Юніори U20", "Юнаки U16", "Чоловіки")
- * до канонічного значення AgeCategory ('U16' | 'U18' | 'U21' | 'U23' | 'ADULT').
+ * Normalizes an arbitrary category label from protocols (e.g. "Юніори U20", "Юнаки U16", "Чоловіки")
+ * to a canonical AgeCategory value ('U16' | 'U18' | 'U21' | 'U23' | 'ADULT').
  */
 export function normalizeAgeCategoryLabel(raw?: string, fallbackTitle?: string): AgeCategory {
   if (raw) {

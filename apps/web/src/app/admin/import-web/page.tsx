@@ -176,7 +176,7 @@ export default function WebImportPage() {
     setCommitResult(null);
     try {
       const data = await api<WebImportPreviewResponse>(
-        `/web-import/${selectedIntegrationId}/competitions/${selectedComp.id}/preview?year=${selectedYear}&region=${encodeURIComponent(regionFilter)}`,
+        `/web-import/${selectedIntegrationId}/competitions/${selectedComp.id}/preview?year=${selectedComp.year || selectedYear}&region=${encodeURIComponent(regionFilter)}`,
       );
       setPreviewData(data);
       setPreviewItems(data.items.map((it) => ({ ...it, selected: true })));

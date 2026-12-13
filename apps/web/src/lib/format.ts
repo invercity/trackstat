@@ -1,7 +1,7 @@
 import type { Discipline } from './types';
 
 /**
- * Визначає, чи є хронометраж ручним за текстовим записом результату
+ * Determines whether timing is manual from a raw result string
  */
 export function detectTiming(text: string): 'manual' | 'electronic' {
   const clean = text.trim().toLowerCase();
@@ -16,11 +16,11 @@ export function detectTiming(text: string): 'manual' | 'electronic' {
 }
 
 /**
- * Форматує результат за типом виду:
- *  - час: ручний хронометраж показується до десятих (11.6, 12.0, 1:58.9)
- *         електронний хронометраж показується до сотих (11.64, 12.00, 1:58.94)
- *  - відстань: 0.00 м
- *  - очки: ціле число
+ * Formats a result by discipline type:
+ *  - time: manual timing is shown to tenths (11.6, 12.0, 1:58.9)
+ *          electronic timing is shown to hundredths (11.64, 12.00, 1:58.94)
+ *  - distance: 0.00 m
+ *  - points: integer
  */
 export function formatValue(
   value: number | undefined | null,
@@ -50,8 +50,8 @@ export function formatValue(
 }
 
 /**
- * Ефективне значення для порівняння результатів.
- * Ручний хронометраж у бігових видах отримує +0.24 секунди при порівнянні з електронним.
+ * Effective value for comparing results.
+ * Manual timing in track events receives +0.24s when compared against electronic timing.
  */
 export function getComparableValue(
   value: number | undefined | null,
@@ -67,8 +67,8 @@ export function getComparableValue(
 }
 
 /**
- * Порівнює два результати з урахуванням того, що до ручного хронометражу додається 0.24 с.
- * Повертає < 0 якщо a кращий за b, > 0 якщо b кращий за a, 0 якщо рівні.
+ * Compares two results accounting for +0.24s adjustment on manual timing.
+ * Returns < 0 if a is better than b, > 0 if b is better than a, 0 if equal.
  */
 export function compareResults(
   a: { value?: number | null; timing?: 'manual' | 'electronic' | string },
@@ -80,18 +80,18 @@ export function compareResults(
   if (type === 'time') {
     const compA = getComparableValue(a.value, 'time', a.timing);
     const compB = getComparableValue(b.value, 'time', b.timing);
-    if (Math.abs(compA - compB) > 0.0001) return compA - compB; // менший час кращий
-    // При рівності: електронний хронометраж має пріоритет
+    if (Math.abs(compA - compB) > 0.0001) return compA - compB; // lower time is better
+    // On tie, electronic timing takes precedence
     if (a.timing !== b.timing) {
       return a.timing === 'electronic' ? -1 : 1;
     }
     return 0;
   }
-  // distance / points: більший результат кращий
+  // distance / points: higher value is better
   return b.value - a.value;
 }
 
-/** Розбирає введений текст у число (час "1:52.3" → 112.3). Повертає NaN при помилці. */
+/** Parses entered text into a number (time "1:52.3" -> 112.3). Returns NaN on error. */
 export function parseValue(text: string, type: Discipline['type']): number {
   const clean = text.trim().replace(',', '.');
   if (!clean) return NaN;
@@ -108,7 +108,7 @@ export const fullName = (a: { lastName: string; firstName: string; middleName?: 
   `${a.lastName} ${a.firstName}${a.middleName ? ' ' + a.middleName : ''}`;
 
 /**
- * Повертає числовий порядок легкоатлетичної дисципліни (60 -> 100 -> 200 -> 400 -> 800 -> 1500 -> 3000 -> 5000 -> 10000 -> бар'єри -> перешкоди -> стрибки -> метання -> багатоборства -> естафети).
+ * Returns the numeric sort order of an athletics discipline (60 -> 100 -> 200 -> 400 -> 800 -> 1500 -> 3000 -> 5000 -> 10000 -> hurdles -> steeplechase -> jumps -> throws -> combined events -> relays).
  */
 export function getDisciplineSortWeight(name?: string | null): number {
   if (!name) return 9999;

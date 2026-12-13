@@ -13,6 +13,7 @@
     "import:protocol": "ts-node apps/api/src/import-protocol.ts",
     "build": "npm --workspaces --if-present run build",
     "typecheck": "npm --workspaces --if-present run typecheck",
-    "test": "npm --workspaces --if-present run test"
+    "test": "npm --workspaces --if-present run test",
+    "test:cov": "npm --workspaces --if-present run test:cov"
   }
 }

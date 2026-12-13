@@ -12,12 +12,12 @@ export type SportRank =
 interface Standard {
   rank: SportRank;
   val: number;
-  /** true якщо норматив у таблиці ЄСКУ позначено літерою «а» (автохронометраж) */
+  /** true if the standard in the ESKU table is marked with "a" (automatic timing) */
   auto?: boolean;
 }
 
-// Менше або дорівнює для бігу (менший час кращий)
-// Більше або дорівнює для технічних та багатоборств (більша відстань/висота/очки кращі)
+// Less than or equal for running (lower time is better)
+// Greater than or equal for field and combined events (higher distance/height/points are better)
 
 interface StandardsConfig {
   type: 'time' | 'distance' | 'points';
@@ -985,7 +985,7 @@ const WOMEN_STANDARDS: Record<string, StandardsConfig> = {
 };
 
 /**
- * Визначає кваліфікаційний розряд (ЄСКУ) за результатом, статтю, видом спорту, типом хронометражу та типом арени (indoor/outdoor)
+ * Determines the qualification sport rank (ESKU) by result, gender, discipline, timing type, and venue type (indoor/outdoor)
  */
 export function determineSportRank(
   gender: string,
@@ -1025,10 +1025,10 @@ export function determineSportRank(
       if (isSprint) {
         const isStandardElectronic = item.auto ?? (Math.round(item.val * 10) !== item.val * 10);
         if (isStandardElectronic) {
-          // Стандарт електронний («а»): до ручного результату додається 0.24 с
+          // Electronic standard ("a"): add 0.24s to manual result
           if (timing === 'manual') checkVal = Math.round((value + 0.24) * 100) / 100;
         } else {
-          // Стандарт ручний: за автохронометражу норма збільшується на 0.24 с (еквівалентно value - 0.24 <= item.val)
+          // Manual standard: for electronic timing the threshold increases by 0.24s (equivalent to value - 0.24 <= item.val)
           if (timing === 'electronic') checkVal = Math.round((value - 0.24) * 100) / 100;
         }
       }

@@ -37,11 +37,11 @@ const disciplineMap: Record<string, string> = {
 };
 
 /**
- * Розрахунок очок за офіційними таблицями World Athletics (IAAF Scoring Tables)
+ * Calculates points using the official World Athletics (IAAF) Scoring Tables
  * @param gender 'M' | 'F'
- * @param disciplineName назва дисципліни українською або код
- * @param value результат: секунди для бігу, метри для стрибків/метань
- * @param timing 'manual' | 'electronic' (для ручного хронометражу додається 0.24 с)
+ * @param disciplineName discipline name in Ukrainian or code
+ * @param value result: seconds for track, meters for jumps/throws
+ * @param timing 'manual' | 'electronic' (adds 0.24s adjustment for manual timing)
  */
 export function calculateWaScore(
   gender: string,
@@ -56,8 +56,8 @@ export function calculateWaScore(
   const poly = g[waKey];
   if (!poly || !Array.isArray(poly) || poly.length < 3) return null;
 
-  // Офіційні таблиці World Athletics базуються на електронному хронометражі.
-  // Для ручного хронометражу додається 0.24 секунди.
+  // Official World Athletics tables are based on electronic timing.
+  // For manual timing, add 0.24 seconds.
   let evalValue = value;
   if (timing === 'manual') {
     const isSprintOrRun =

@@ -52,13 +52,13 @@ async function run() {
   console.log('Connecting to Mongo:', mongoUri);
   await connect(mongoUri);
 
-  // 1. Сезон 2026
+  // 1. Season 2026
   let season = await SeasonModel.findOne({ year: 2026, indoor: false });
   if (!season) {
     season = await SeasonModel.create({ year: 2026, indoor: false, label: '2026' });
   }
 
-  // 2. Дисципліна естафети
+  // 2. Relay discipline
   await DisciplineModel.updateOne(
     { name: 'Естафета 100+200+300+400 м' },
     {
@@ -79,7 +79,7 @@ async function run() {
     discMap.set(d.name, d);
   }
 
-  // 3. Змагання
+  // 3. Competition
   const compName =
     'Командний чемпіонат Чернігівської області серед дорослих, юнаків та дівчат 2009-2010, 2011-2012 р.н.';
   const compDate = new Date(Date.UTC(2026, 8, 16));
@@ -98,7 +98,7 @@ async function run() {
     });
   }
 
-  // 4. Очищення фейкових спортсменів для естафет
+  // 4. Clean up fake athletes for relays
   const fakeAthletes = await AthleteModel.find({ firstName: /естафета/i });
   if (fakeAthletes.length) {
     const fakeIds = fakeAthletes.map((a: any) => a._id);
@@ -107,7 +107,7 @@ async function run() {
     console.log(`Deleted ${fakeAthletes.length} temporary relay athlete records`);
   }
 
-  // 5. Читаємо протокол
+  // 5. Read protocol
   const rawPath = path.resolve(__dirname, '../../../data/protocol.txt');
   const text = fs.readFileSync(rawPath, 'utf8');
   const lines = text.split('\n');
@@ -163,13 +163,13 @@ async function run() {
         continue;
       }
 
-      // Визначаємо тренера
+      // Resolve coach
       const coaches = (coachStr || '')
         .split(',')
         .map((c) => c.trim())
         .filter(Boolean);
 
-      // Визначаємо регіон
+      // Resolve region
       let region = 'Чернігівська';
       if (teamStr.includes('Київ') || teamStr.includes('БСФК')) {
         region = teamStr.includes('Бровари') ? 'Київська' : 'Київ';
@@ -192,7 +192,7 @@ async function run() {
           }
         }
       } else {
-        // Індивідуальний спортсмен
+        // Individual athlete
         const dob = parseDob(dobStr) || new Date(Date.UTC(2010, 0, 1));
         const nameParts = nameStr.trim().split(/\s+/);
         const lastName = nameParts[0];
@@ -212,7 +212,7 @@ async function run() {
             coaches,
           });
         } else {
-          // Оновлюємо тренерів/клуб, якщо ще не було
+          // Update coaches/club if not set yet
           let updated = false;
           if (!athleteDoc.club && teamStr) {
             athleteDoc.club = teamStr;
@@ -226,7 +226,7 @@ async function run() {
         }
       }
 
-      // Парсимо результат
+      // Parse result
       const parsed = parseVal(resStr);
       const placeNum = parseInt(placeStr, 10);
       const isPk = placeStr.toLowerCase().includes('п/к') || placeStr.toLowerCase().includes('ос');
@@ -237,7 +237,7 @@ async function run() {
 
       let rank = normalizeRank(rankStr);
       if (!rank && parsed.status === 'OK' && parsed.val !== null) {
-        // Розраховуємо за нормативами ЄСКУ
+        // Calculate using ESKU standards
         const autoRank = determineSportRank(currentGender, discCanonicalName, parsed.val, discTiming);
         if (autoRank) rank = autoRank;
       }
@@ -265,7 +265,7 @@ async function run() {
 
       const roundVal = parsed.isFinal ? 'фінал' : 'забіг';
 
-      // Створюємо або оновлюємо результат
+      // Create or update result
       const filterQuery: any = {
         competition: competition._id,
         discipline: discDoc._id,
@@ -303,7 +303,7 @@ async function run() {
         { upsert: true },
       );
 
-      // Якщо був попередній забіг (наприклад "11,6 Ф-11,4"), зберігаємо також результат забігу!
+      // If there was a preliminary heat (e.g. "11,6 Ф-11,4"), also save the heat result!
       if (parsed.heatStr && athleteDoc) {
         const heatParsed = parseVal(parsed.heatStr);
         if (heatParsed.status === 'OK' && heatParsed.val !== null) {

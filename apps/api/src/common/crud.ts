@@ -22,11 +22,11 @@ export class CrudService {
     const doc = await this.model.findById(id);
     if (!doc) throw new NotFoundException();
     doc.set(body);
-    await doc.save(); // виконує валідацію та хуки
+    await doc.save(); // runs validation and hooks
     return doc.toObject();
   }
 
-  /** Перевизначається в нащадках, щоб заборонити видалення пов'язаних даних. */
+  /** Override in subclasses to prevent deletion of referenced records. */
   protected async guardRemove(_id: string): Promise<void> {}
 
   async remove(id: string) {

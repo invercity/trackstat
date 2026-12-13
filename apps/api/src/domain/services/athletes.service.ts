@@ -81,7 +81,7 @@ export class AthletesService extends CrudService {
       hasPagination ? this.model.countDocuments(filter) : Promise.resolve(0),
     ]);
 
-    // основні дисципліни = топ-3 за кількістю результатів
+    // primary disciplines = top 3 by results count
     const counts = await this.results.aggregate([
       { $match: { status: { $ne: 'DNS' }, athlete: { $in: athletes.map((a: any) => a._id) } } },
       { $group: { _id: { a: '$athlete', d: '$discipline' }, n: { $sum: 1 } } },
@@ -121,7 +121,7 @@ export class AthletesService extends CrudService {
     }
   }
 
-  /** Персональні рекорди (загальний / outdoor / indoor) та season best по кожному сезону */
+  /** Personal bests (overall / outdoor / indoor) and season bests per season */
   async stats(id: string) {
     await this.findOne(id);
     const rows: any[] = await this.results

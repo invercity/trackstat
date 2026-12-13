@@ -78,10 +78,23 @@ export class UarIntegrationProvider implements WebIntegrationProvider {
       compItem = allComps.find((c) => c.id === compId);
     } catch {}
 
-    const eventRes = await fetch(
-      `https://uar.com.ua/api/event-data.php?year=${encodeURIComponent(year)}&id=${encodeURIComponent(compId)}`,
+    // UAR lists Nov/Dec indoor competitions under calendarYear in competitions.php,
+    // while event-data.php / xml-table.php store them under the athletic season year (c.year).
+    let eventYear = compItem?.year || year;
+    let eventRes = await fetch(
+      `https://uar.com.ua/api/event-data.php?year=${encodeURIComponent(eventYear)}&id=${encodeURIComponent(compId)}`,
       { cache: 'no-store' },
     );
+    if (!eventRes.ok && eventYear === year) {
+      const nextYearRes = await fetch(
+        `https://uar.com.ua/api/event-data.php?year=${encodeURIComponent(year + 1)}&id=${encodeURIComponent(compId)}`,
+        { cache: 'no-store' },
+      );
+      if (nextYearRes.ok) {
+        eventRes = nextYearRes;
+        eventYear = year + 1;
+      }
+    }
     if (!eventRes.ok) {
       throw new NotFoundException(`Змагання ${compId} не знайдено на UAR`);
     }
@@ -101,7 +114,7 @@ export class UarIntegrationProvider implements WebIntegrationProvider {
           const tid = row[0];
           try {
             const r = await fetch(
-              `https://uar.com.ua/api/xml-table.php?year=${encodeURIComponent(year)}&id=${encodeURIComponent(compId)}&type=tp&tid=${encodeURIComponent(tid)}`,
+              `https://uar.com.ua/api/xml-table.php?year=${encodeURIComponent(eventYear)}&id=${encodeURIComponent(compId)}&type=tp&tid=${encodeURIComponent(tid)}`,
               { cache: 'no-store' },
             );
             if (!r.ok) return { row, data: null };
@@ -246,7 +259,7 @@ export class UarIntegrationProvider implements WebIntegrationProvider {
       }
     }
 
-    // Fetch overall standings for any combined events (Семиборство, П'ятиборство, Десятиборство)
+    // Fetch overall standings for any combined events (Heptathlon, Pentathlon, Decathlon)
     for (const combMeta of combinedEventsMap.values()) {
       try {
         const combRes = await fetch('https://uar.com.ua/api/combined-standings.php', {
@@ -254,7 +267,7 @@ export class UarIntegrationProvider implements WebIntegrationProvider {
           cache: 'no-store',
           headers: { 'Content-Type': 'application/json; charset=utf-8' },
           body: JSON.stringify({
-            year: String(year),
+            year: String(eventYear),
             id: compId,
             combinedName: combMeta.combinedName,
             category: combMeta.categoryForApi,
@@ -299,7 +312,7 @@ export class UarIntegrationProvider implements WebIntegrationProvider {
       endDate,
       location: compItem?.city || 'м.Київ',
       indoor: compItem?.indoor ?? false,
-      year,
+      year: eventYear,
       results,
     };
   }

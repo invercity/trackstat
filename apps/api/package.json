@@ -9,6 +9,7 @@
     "start:dev": "nest start --watch",
     "typecheck": "tsc --noEmit",
     "test": "nest build && node --test 'dist/**/*.spec.js'",
+    "test:cov": "nest build && node --test --experimental-test-coverage --test-coverage-exclude='**/*.spec.js' 'dist/**/*.spec.js'",
     "seed": "ts-node src/seed.ts"
   },
   "dependencies": {

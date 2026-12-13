@@ -48,11 +48,11 @@ export class ResultsService extends CrudService {
   }
 
   /**
-   * Бізнес-правила:
-   *  - вид має бути серед видів змагання;
-   *  - вікова категорія спортсмена (на дату змагання) має бути дозволена і змаганням, і видом;
-   *  - season/date/ageCategory підставляються автоматично;
-   *  - waScore та rank обраховуються автоматично, якщо не задані вручну.
+   * Business rules:
+   *  - discipline must be in the competition's disciplines;
+   *  - athlete's age category (at competition date) must be allowed by both the competition and the discipline;
+   *  - season/date/ageCategory are populated automatically;
+   *  - waScore and rank are computed automatically if not provided manually.
    */
   private async prepare(body: any, current?: any) {
     const data = { ...(current ?? {}), ...body };
